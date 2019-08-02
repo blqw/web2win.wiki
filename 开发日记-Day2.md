@@ -205,7 +205,7 @@ class MenuPlugin : PluginBase, IContextMenuHandler
 }
 ```
 
-> **这里有个坑，当所分割线上下没有按钮的时候需要隐藏分割线
+> **这里有个坑，当所分割线上下没有按钮的时候需要隐藏分割线**
 
 最终代码是这样的
 
@@ -254,3 +254,10 @@ void IContextMenuHandler.OnBeforeContextMenu(IWebBrowser chromiumWebBrowser, IBr
     }
 }
 ```
+
+---
+### 禁用返回 _(禁用历史)_
+
+
+
+
