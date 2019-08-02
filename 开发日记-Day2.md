@@ -5,6 +5,7 @@
 + [AnyCPU兼容问题](#AnyCPU兼容问题)
 + [json转换问题](#json转换问题)
 + [禁用右键](#禁用右键)
++ [禁用返回](#禁用返回-禁用历史)
 
 ---
 ### AnyCPU兼容问题
@@ -258,6 +259,35 @@ void IContextMenuHandler.OnBeforeContextMenu(IWebBrowser chromiumWebBrowser, IBr
 ---
 ### 禁用返回 _(禁用历史)_
 
+禁用返回功能没有什么可用的接口或者函数，需要依靠js注入来完成
 
+百度得到以下js代码可以使浏览器的返回功能无效化
+
+```js
+history.pushState(null, null, document.URL);
+window.addEventListener('popstate', function () {
+    history.pushState(null, null, document.URL);
+});
+```
+
+注入时机 选择使用`FrameLoadStart`事件
+
+代码如下：
+
+```csharp
+class DisabledBackPlugin : PluginBase
+{
+    public override void Configuration(Config config) => Enabled = config.DisableHistory;
+
+    public override void OnWindowLoad(Window window, ChromiumWebBrowser browser) => browser.FrameLoadStart += Browser_FrameLoadStart;
+    private void Browser_FrameLoadStart(object sender, FrameLoadStartEventArgs e)
+        => ((ChromiumWebBrowser)sender).ExecuteScriptAsync(@"
+history.pushState(null, null, document.URL);
+window.addEventListener('popstate', function () {
+history.pushState(null, null, document.URL);
+});
+");
+}
+``
 
 
